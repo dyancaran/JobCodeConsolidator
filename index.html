@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JobCode Consolidator — Infor GHR</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  /* Infor SoHo palette */
+  --bg:#F4F4F4;
+  --white:#FFFFFF;
+  --nav-dark:#1A1A2E;
+  --nav-dark2:#16213E;
+  --border:#E0E0E0;
+  --border2:#CCCCCC;
+  --text:#333333;
+  --text2:#555555;
+  --muted:#767676;
+  --subtle:#AAAAAA;
+  --infor-red:#E0352B;
+  --infor-red-dim:rgba(224,53,43,0.08);
+  --infor-red-dark:#B02820;
+  --green:#2DA44E;
+  --green-dim:rgba(45,164,78,0.09);
+  --green-dark:#1e7e34;
+  --amber:#C97C1A;
+  --amber-dim:rgba(201,124,26,0.10);
+  --blue:#0078CE;
+  --blue-dim:rgba(0,120,206,0.09);
+  --blue-dark:#005fa3;
+  --sidebar-w:228px;
+  --r:3px;
+  --r-md:4px;
+  --r-lg:6px;
+  --shadow:0 1px 4px rgba(0,0,0,0.10);
+  --shadow-md:0 2px 8px rgba(0,0,0,0.13);
+}
+body{font-family:'Segoe UI','Open Sans',Arial,sans-serif;background:var(--bg);color:var(--text);height:100vh;overflow:hidden;font-size:13px;line-height:1.4}
+.app{display:flex;height:100vh}
+
+/* ── TOP NAV (Infor dark bar) ── */
+.topnav{position:fixed;top:0;left:0;right:0;height:46px;background:var(--nav-dark);display:flex;align-items:center;z-index:200;border-bottom:2px solid var(--infor-red)}
+.topnav-logo{width:var(--sidebar-w);display:flex;align-items:center;gap:10px;padding:0 16px;flex-shrink:0}
+.infor-wordmark{display:flex;align-items:center;gap:8px}
+.infor-diamond{width:22px;height:22px;background:var(--infor-red);transform:rotate(45deg);display:flex;align-items:center;justify-content:center;flex-shrink:0;border-radius:2px}
+.infor-diamond-inner{width:10px;height:10px;background:#fff;transform:rotate(45deg);border-radius:1px}
+.infor-name{color:#fff;font-size:15px;font-weight:600;letter-spacing:0.01em}
+.infor-product{color:rgba(255,255,255,0.55);font-size:11px;margin-left:2px}
+.topnav-center{flex:1;display:flex;align-items:center;gap:6px;padding:0 16px}
+.topnav-breadcrumb{color:rgba(255,255,255,0.6);font-size:12px;display:flex;align-items:center;gap:6px}
+.topnav-breadcrumb span{color:rgba(255,255,255,0.9)}
+.topnav-right{padding:0 14px;display:flex;align-items:center;gap:10px}
+.topnav-icon{color:rgba(255,255,255,0.65);font-size:18px;cursor:pointer;padding:4px;border-radius:var(--r);transition:color .15s}
+.topnav-icon:hover{color:#fff}
+.topnav-user{display:flex;align-items:center;gap:7px;color:rgba(255,255,255,0.8);font-size:12px;cursor:pointer}
+.user-avatar-top{width:28px;height:28px;border-radius:50%;background:var(--infor-red);display:flex;align-items:center;justify-content:center;color:#fff;font-size:10px;font-weight:700}
+
+/* ── SIDEBAR ── */
+.sidebar{width:var(--sidebar-w);background:var(--white);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;margin-top:46px;overflow-y:auto}
+.sidebar::-webkit-scrollbar{width:0}
+.sb-section-label{padding:12px 14px 4px;font-size:10px;font-weight:700;color:var(--subtle);text-transform:uppercase;letter-spacing:.07em}
+.sb-nav{padding:0 8px;display:flex;flex-direction:column;gap:1px}
+.sb-item{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:var(--r-md);cursor:pointer;color:var(--text2);font-size:12.5px;transition:background .12s;user-select:none;border:1px solid transparent}
+.sb-item:hover{background:#F0F0F0;color:var(--text)}
+.sb-item.active{background:var(--infor-red-dim);color:var(--infor-red);font-weight:600;border-color:rgba(224,53,43,0.15)}
+.sb-item i{font-size:16px;flex-shrink:0}
+.sb-item .ct{margin-left:auto;font-size:10px;font-weight:700;padding:1px 7px;border-radius:10px;background:#F0F0F0;color:var(--muted)}
+.sb-item.active .ct{background:rgba(224,53,43,0.12);color:var(--infor-red)}
+.sb-divider{height:1px;background:var(--border);margin:8px 10px}
+.sb-stats-box{margin:8px 10px;background:#F8F8F8;border:1px solid var(--border);border-radius:var(--r-md);padding:10px 12px}
+.sb-stat-row{display:flex;justify-content:space-between;align-items:center;padding:3px 0;font-size:11.5px}
+.sb-stat-label{color:var(--muted)}
+.sb-stat-val{font-weight:600;color:var(--text)}
+.sb-footer{padding:12px 10px;border-top:1px solid var(--border);margin-top:auto}
+.sb-run-btn{width:100%;padding:9px 12px;border-radius:var(--r-md);background:var(--infor-red);border:1px solid var(--infor-red-dark);color:#fff;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:7px;transition:background .15s;box-shadow:var(--shadow)}
+.sb-run-btn:hover{background:var(--infor-red-dark)}
+.sb-run-btn:disabled{opacity:.5;cursor:not-allowed}
+.sb-btn-row{display:flex;gap:6px;margin-top:8px}
+.sb-mini-btn{flex:1;padding:6px;border-radius:var(--r);border:1px solid var(--border2);background:var(--white);color:var(--text2);font-size:11px;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:4px;transition:background .12s}
+.sb-mini-btn:hover{background:#F0F0F0}
+
+/* ── MAIN ── */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0;margin-top:46px}
+.subbar{padding:8px 18px;border-bottom:1px solid var(--border);background:var(--white);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-shrink:0;box-shadow:var(--shadow)}
+.subbar-title{font-size:14px;font-weight:600;color:var(--text)}
+.subbar-right{display:flex;align-items:center;gap:8px}
+.search-wrap{position:relative}
+.search-wrap i{position:absolute;left:8px;top:50%;transform:translateY(-50%);color:var(--subtle);font-size:14px;pointer-events:none}
+.search-input{padding:6px 10px 6px 28px;border-radius:var(--r-md);border:1px solid var(--border2);background:var(--white);color:var(--text);font-size:12px;outline:none;font-family:inherit;width:210px;transition:border-color .15s}
+.search-input:focus{border-color:var(--blue)}
+.search-input::placeholder{color:var(--subtle)}
+
+/* ── TABS ── */
+.tabbar{display:flex;align-items:center;gap:0;border-bottom:1px solid var(--border);background:var(--white);flex-shrink:0;padding:0 18px}
+.tab{padding:9px 14px;font-size:12px;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;transition:all .12s;display:flex;align-items:center;gap:5px;background:none;border-top:none;border-left:none;border-right:none;font-family:inherit;white-space:nowrap;margin-bottom:-1px}
+.tab:hover{color:var(--text);background:#F8F8F8}
+.tab.active{color:var(--infor-red);border-bottom-color:var(--infor-red);font-weight:600}
+.tab .n{font-size:10px;font-weight:700;padding:1px 5px;border-radius:9px;background:#EBEBEB;color:var(--muted)}
+.tab.active .n{background:var(--infor-red-dim);color:var(--infor-red)}
+.tab-spacer{flex:1}
+.sort-wrap{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted);padding:0 0 0 10px}
+.sort-select{background:var(--white);border:1px solid var(--border2);color:var(--text);padding:4px 6px;border-radius:var(--r);font-size:11px;font-family:inherit;outline:none}
+.sort-select:focus{border-color:var(--blue)}
+
+/* ── CONTENT SPLIT ── */
+.content{flex:1;display:flex;overflow:hidden}
+.job-list-pane{width:320px;flex-shrink:0;border-right:1px solid var(--border);overflow-y:auto;display:flex;flex-direction:column;background:var(--white)}
+.job-list-pane::-webkit-scrollbar{width:4px}
+.job-list-pane::-webkit-scrollbar-thumb{background:var(--border2)}
+.detail-pane{flex:1;overflow-y:auto;background:var(--bg);padding:16px 20px}
+.detail-pane::-webkit-scrollbar{width:5px}
+.detail-pane::-webkit-scrollbar-thumb{background:var(--border2)}
+
+/* ── JOB LIST ITEMS ── */
+.job-item{padding:10px 14px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .1s;display:flex;align-items:flex-start;gap:9px;border-left:3px solid transparent}
+.job-item:hover{background:#F8F8F8}
+.job-item.selected{background:#FEF6F5;border-left-color:var(--infor-red)}
+.job-item.flagged-dup{border-left-color:var(--amber)}
+.job-item.flagged-dup.selected{border-left-color:var(--infor-red)}
+.job-item.merged-item{border-left-color:var(--green);opacity:.65}
+.ji-flag{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.ji-body{flex:1;min-width:0}
+.ji-code{font-size:10.5px;color:var(--muted);font-family:'Courier New',monospace;letter-spacing:.01em}
+.ji-desc{font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.ji-meta{font-size:11px;color:var(--muted);margin-top:2px}
+.ji-right{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0}
+
+/* ── DETAIL PANE ── */
+.dp-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:10px;color:var(--subtle);text-align:center;padding:40px}
+.dp-empty i{font-size:44px;color:var(--border2)}
+.dp-empty p{font-size:13px;color:var(--muted)}
+
+/* ── INFOR-STYLE CARDS ── */
+.infor-card{background:var(--white);border:1px solid var(--border);border-radius:var(--r-lg);margin-bottom:14px;box-shadow:var(--shadow)}
+.card-header{padding:12px 16px 10px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.card-title{font-size:12px;font-weight:700;color:var(--text);text-transform:uppercase;letter-spacing:.05em;display:flex;align-items:center;gap:7px}
+.card-title i{font-size:15px;color:var(--infor-red)}
+.card-body{padding:14px 16px}
+
+/* ── JOB HEADER ── */
+.dp-job-title{font-size:17px;font-weight:700;color:var(--text);margin-bottom:3px}
+.dp-job-sub{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:8px}
+.dp-job-actions{display:flex;gap:6px;flex-shrink:0}
+.hosp-tag{display:none}
+
+/* ── FIELDS GRID ── */
+.fields-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.field-item{border:1px solid var(--border);border-radius:var(--r-md);padding:10px 11px;background:#FAFAFA}
+.field-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px;font-weight:600}
+.field-val{font-size:13px;font-weight:700;color:var(--text);font-variant-numeric:tabular-nums}
+.field-val.exempt{color:var(--amber)}
+.field-val.nonexempt{color:var(--green-dark)}
+
+/* ── POSITIONS TABLE ── */
+.positions-table{width:100%;border-collapse:collapse;font-size:12px}
+.positions-table th{padding:7px 10px;text-align:left;font-size:10.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;border-bottom:2px solid var(--border);background:#FAFAFA}
+.positions-table td{padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:middle}
+.positions-table tr:last-child td{border-bottom:none}
+.positions-table tr:hover td{background:#FAFAFA}
+.pos-name{font-weight:600;color:var(--text)}
+.pos-meta{font-size:11px;color:var(--muted)}
+
+/* ── DUPLICATE CARDS ── */
+.dup-card{background:var(--white);border:1px solid var(--border);border-radius:var(--r-lg);margin-bottom:10px;box-shadow:var(--shadow);overflow:hidden;transition:border-color .15s}
+.dup-card.status-approved{border-color:rgba(45,164,78,.4);border-left:3px solid var(--green)}
+.dup-card.status-rejected{opacity:.55;border-left:3px solid var(--border2)}
+.dup-card.status-maybe{border-left:3px solid var(--amber)}
+.dup-header{padding:11px 14px;display:flex;align-items:center;gap:10px;cursor:pointer;transition:background .1s}
+.dup-header:hover{background:#FAFAFA}
+.dup-match-info{flex:1;min-width:0}
+.dup-match-title{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dup-match-sub{font-size:11px;color:var(--muted);margin-top:2px;display:flex;align-items:center;gap:6px}
+.dup-header-right{display:flex;align-items:center;gap:7px;flex-shrink:0}
+.dup-expand{color:var(--subtle);font-size:16px;flex-shrink:0;transition:transform .2s}
+.dup-expand.open{transform:rotate(180deg)}
+.dup-detail{display:none;border-top:1px solid var(--border);padding:14px 16px;background:#FAFAFA}
+.dup-detail.open{display:block}
+
+/* ── COMPARE TABLE ── */
+.compare-table{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:12px;border:1px solid var(--border);border-radius:var(--r-md);overflow:hidden}
+.compare-table th{padding:7px 10px;text-align:left;font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;background:#F0F0F0;border-bottom:1px solid var(--border)}
+.compare-table td{padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:middle}
+.compare-table tr:last-child td{border-bottom:none}
+.compare-table .col-field{color:var(--muted);font-size:11px;width:130px}
+.compare-table .col-match{text-align:center;width:36px}
+.match-icon{font-size:14px}
+.match-icon.ok{color:var(--green)}
+.match-icon.diff{color:var(--infor-red)}
+.val-diff{color:var(--amber);font-weight:600}
+.val-match{color:var(--text);font-weight:500}
+
+/* ── AI REASONING BOX ── */
+.ai-box{border-left:3px solid var(--infor-red);background:var(--infor-red-dim);border-radius:0 var(--r-md) var(--r-md) 0;padding:10px 13px;font-size:12px;color:var(--text2);line-height:1.6;margin-bottom:12px}
+.ai-box-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--infor-red);margin-bottom:4px;display:flex;align-items:center;gap:5px}
+
+/* ── POSITIONS IN DUP (mini) ── */
+.pos-mini-list{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.pos-mini{display:flex;align-items:center;gap:8px;padding:6px 9px;background:var(--white);border:1px solid var(--border);border-radius:var(--r);font-size:11.5px}
+.pos-mini-code{font-family:'Courier New',monospace;color:var(--muted);font-size:10.5px;min-width:70px}
+.pos-mini-name{flex:1;font-weight:500}
+.pos-mini-dept{color:var(--muted);font-size:11px}
+
+/* ── ACTION ROW ── */
+.action-row{display:flex;gap:8px;align-items:center;margin-top:6px}
+.notes-input{flex:1;padding:6px 9px;border-radius:var(--r);border:1px solid var(--border2);background:var(--white);color:var(--text);font-size:12px;outline:none;font-family:inherit}
+.notes-input:focus{border-color:var(--blue)}
+.notes-input::placeholder{color:var(--subtle)}
+.no-dups-msg{display:flex;align-items:center;gap:10px;padding:16px;background:#F0FAF3;border:1px solid rgba(45,164,78,.25);border-radius:var(--r-md);font-size:12.5px;color:var(--green-dark)}
+.not-scanned-msg{display:flex;align-items:center;gap:10px;padding:14px;background:#FFF8F0;border:1px solid rgba(201,124,26,.3);border-radius:var(--r-md);font-size:12.5px;color:var(--amber)}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;gap:5px;font-size:12px;padding:6px 12px;border-radius:var(--r-md);border:1px solid var(--border2);background:var(--white);color:var(--text);cursor:pointer;font-family:inherit;transition:all .12s;white-space:nowrap}
+.btn:hover{background:#F0F0F0}
+.btn i{font-size:14px}
+.btn-primary{background:var(--infor-red);border-color:var(--infor-red-dark);color:#fff;font-weight:600}
+.btn-primary:hover{background:var(--infor-red-dark)}
+.btn-secondary{background:var(--white);border-color:var(--border2);color:var(--text)}
+.btn-secondary:hover{background:#F0F0F0}
+.btn-success{background:var(--green);border-color:var(--green-dark);color:#fff}
+.btn-success:hover{background:var(--green-dark)}
+.btn-warning{background:var(--white);border-color:var(--amber);color:var(--amber)}
+.btn-warning:hover{background:var(--amber-dim)}
+.btn-danger{background:var(--white);border-color:var(--infor-red);color:var(--infor-red)}
+.btn-danger:hover{background:var(--infor-red-dim)}
+.btn-sm{padding:4px 9px;font-size:11.5px}
+.btn-sm i{font-size:13px}
+.btn-xs{padding:3px 7px;font-size:11px}
+.btn-xs i{font-size:12px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* ── BADGES ── */
+.badge{display:inline-flex;align-items:center;gap:3px;font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:2px;text-transform:uppercase;letter-spacing:.03em}
+.badge-red{background:var(--infor-red-dim);color:var(--infor-red)}
+.badge-green{background:var(--green-dim);color:var(--green-dark)}
+.badge-amber{background:var(--amber-dim);color:var(--amber)}
+.badge-blue{background:var(--blue-dim);color:var(--blue)}
+.badge-gray{background:#EBEBEB;color:var(--muted)}
+
+/* ── SCORE RING ── */
+.score-ring-wrap{position:relative;flex-shrink:0}
+
+/* ── MODAL (Infor dialog style) ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:1000}
+.modal{background:var(--white);border:1px solid var(--border2);border-radius:var(--r-lg);width:500px;max-width:94vw;max-height:88vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 8px 32px rgba(0,0,0,.2)}
+.modal-lg{width:640px}
+.modal-header{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;background:#FAFAFA}
+.modal-title{font-size:14px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:8px}
+.modal-title i{font-size:17px}
+.modal-title .title-red{color:var(--infor-red)}
+.modal-close{background:none;border:none;color:var(--muted);cursor:pointer;font-size:20px;display:flex;padding:2px;border-radius:var(--r);line-height:1}
+.modal-close:hover{background:#F0F0F0;color:var(--text)}
+.modal-body{padding:18px;flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:13px}
+.modal-body::-webkit-scrollbar{width:4px}
+.modal-body::-webkit-scrollbar-thumb{background:var(--border2)}
+.modal-footer{padding:12px 18px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end;flex-shrink:0;background:#FAFAFA}
+.modal-warn-banner{background:#FFF8E1;border:1px solid #FFD54F;border-radius:var(--r-md);padding:10px 13px;font-size:12.5px;color:#7A5700;display:flex;gap:9px;align-items:flex-start}
+.modal-warn-banner i{font-size:17px;color:#F59E0B;flex-shrink:0;margin-top:1px}
+.modal-info-banner{background:#E8F4FD;border:1px solid #90CAF9;border-radius:var(--r-md);padding:10px 13px;font-size:12.5px;color:#0D47A1;display:flex;gap:9px;align-items:flex-start}
+.modal-info-banner i{font-size:17px;color:var(--blue);flex-shrink:0;margin-top:1px}
+.form-group{display:flex;flex-direction:column;gap:5px}
+.form-label{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.form-input{font-size:12.5px;padding:7px 10px;border:1px solid var(--border2);border-radius:var(--r-md);background:var(--white);color:var(--text);outline:none;font-family:inherit;transition:border-color .15s}
+.form-input:focus{border-color:var(--blue);box-shadow:0 0 0 2px rgba(0,120,206,.12)}
+.form-input[readonly]{background:#F8F8F8;color:var(--muted)}
+.form-input option{background:#fff}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.section-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding-bottom:6px;border-bottom:1px solid var(--border);margin-bottom:2px}
+.pos-move-list{display:flex;flex-direction:column;gap:6px;max-height:200px;overflow-y:auto}
+.pos-move-item{display:flex;align-items:center;gap:10px;padding:8px 11px;border:1px solid var(--border);border-radius:var(--r-md);background:var(--white)}
+.pos-move-item .from-to{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0;font-size:11.5px}
+.pos-move-item .from-lbl{color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.04em}
+.pos-move-item .from-code{font-weight:600;font-family:'Courier New',monospace;font-size:11px}
+.arrow-col{color:var(--border2);font-size:18px}
+.step-indicator{display:flex;align-items:center;gap:0;margin-bottom:4px}
+.step-dot{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.step-dot.done{background:var(--green);color:#fff}
+.step-dot.active{background:var(--infor-red);color:#fff}
+.step-dot.todo{background:var(--border);color:var(--muted)}
+.step-line{flex:1;height:2px;background:var(--border);margin:0 4px}
+.step-line.done{background:var(--green)}
+.step-labels{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-top:4px}
+
+/* ── LOADING ── */
+.loading-overlay{position:fixed;inset:0;background:rgba(255,255,255,.80);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:2000;gap:13px}
+.spinner{width:36px;height:36px;border:3px solid var(--border);border-top-color:var(--infor-red);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-text{font-size:14px;font-weight:600;color:var(--text)}
+.loading-sub{font-size:12px;color:var(--muted)}
+.loading-bar-wrap{width:240px;height:4px;background:var(--border);border-radius:2px;overflow:hidden}
+.loading-bar-fill{height:100%;background:var(--infor-red);border-radius:2px;transition:width .4s;width:0}
+
+/* ── TOAST ── */
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--nav-dark);border:1px solid var(--nav-dark2);color:#fff;padding:9px 18px;border-radius:var(--r-md);font-size:12.5px;z-index:3000;opacity:0;transition:opacity .22s;white-space:nowrap;box-shadow:var(--shadow-md);display:flex;align-items:center;gap:7px;pointer-events:none}
+#toast.show{opacity:1}
+#toast.err{background:var(--infor-red)}
+
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+</style>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<nav class="topnav">
+  <div class="topnav-logo">
+    <div class="infor-wordmark">
+      <div class="infor-diamond"><div class="infor-diamond-inner"></div></div>
+      <span class="infor-name">Infor</span><span class="infor-product">GHR</span>
+    </div>
+  </div>
+  <div class="topnav-center">
+    <div class="topnav-breadcrumb">
+      Human Resources <i class="ti ti-chevron-right" style="font-size:12px"></i>
+      Job Management <i class="ti ti-chevron-right" style="font-size:12px"></i>
+      <span>Job Code Consolidator</span>
+    </div>
+  </div>
+  <div class="topnav-right">
+    <i class="ti ti-bell topnav-icon"></i>
+    <i class="ti ti-help-circle topnav-icon"></i>
+    <div class="topnav-user">
+      <div class="user-avatar-top">HR</div>
+      <span>HR Admin</span>
+    </div>
+  </div>
+</nav>
+
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sb-section-label">Views</div>
+    <div class="sb-nav">
+      <div class="sb-item active" id="nav-all"      onclick="setView('all')">     <i class="ti ti-list-details"></i> All Job Codes       <span class="ct" id="ct-all">0</span></div>
+      <div class="sb-item"        id="nav-flagged"  onclick="setView('flagged')"> <i class="ti ti-flag"></i>         Flagged Duplicates   <span class="ct" id="ct-flagged">0</span></div>
+      <div class="sb-item"        id="nav-approved" onclick="setView('approved')"><i class="ti ti-check-circle"></i> Approved to Merge    <span class="ct" id="ct-approved">0</span></div>
+      <div class="sb-item"        id="nav-clean"    onclick="setView('clean')">   <i class="ti ti-shield-check"></i> No Duplicates Found  <span class="ct" id="ct-clean">0</span></div>
+    </div>
+    <div class="sb-divider"></div>
+    <div class="sb-section-label">Summary</div>
+    <div class="sb-stats-box">
+      <div class="sb-stat-row"><span class="sb-stat-label">Total job codes</span>    <span class="sb-stat-val" id="ss-total">—</span></div>
+      <div class="sb-stat-row"><span class="sb-stat-label">Duplicate groups</span>   <span class="sb-stat-val" style="color:var(--amber)" id="ss-groups">—</span></div>
+      <div class="sb-stat-row"><span class="sb-stat-label">Field conflicts</span>    <span class="sb-stat-val" style="color:var(--infor-red)" id="ss-conflicts">—</span></div>
+      <div class="sb-stat-row"><span class="sb-stat-label">Positions affected</span> <span class="sb-stat-val" style="color:var(--blue)" id="ss-positions">—</span></div>
+    </div>
+    <div class="sb-footer">
+      <button class="sb-run-btn" id="runBtn" onclick="runAnalysis()"><i class="ti ti-search"></i> Run Duplicate Scan</button>
+      <button class="sb-run-btn" onclick="openApiKeyModal()" style="background:transparent;border:1px solid var(--border2);color:var(--text2);margin-top:6px;font-weight:400;font-size:12px"><i class="ti ti-brain"></i> AI Scan (API Key)</button>
+      <div class="sb-btn-row">
+        <button class="sb-mini-btn" onclick="openAddJob()"><i class="ti ti-plus"></i> Add Job</button>
+        <button class="sb-mini-btn" onclick="openImport()"><i class="ti ti-file-import"></i> Import</button>
+        <button class="sb-mini-btn" onclick="exportCSV()"><i class="ti ti-download"></i> Export</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="subbar">
+      <span class="subbar-title" id="subbarTitle">All Job Codes</span>
+      <div class="subbar-right">
+        <div class="search-wrap">
+          <i class="ti ti-search"></i>
+          <input type="text" class="search-input" placeholder="Search job code or title…" oninput="setSearch(this.value)">
+        </div>
+      </div>
+    </div>
+    <div class="tabbar">
+      <div class="tab-spacer"></div>
+      <div class="sort-wrap">Sort: <select class="sort-select" onchange="setSort(this.value)">
+        <option value="code">Job Code</option>
+        <option value="desc">Description</option>
+        <option value="grade">Pay Grade</option>
+        <option value="dups">Duplicates First</option>
+      </select></div>
+    </div>
+    <div class="content">
+      <div class="job-list-pane" id="jobListPane"></div>
+      <div class="detail-pane" id="detailPane">
+        <div class="dp-empty"><i class="ti ti-cursor-text"></i><p>Select a job code from the list to view its details and duplicate matches.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"><i class="ti ti-check" id="toastIcon"></i><span id="toastMsg"></span></div>
+<div id="modalContainer"></div>
+<div id="loadingOverlay" style="display:none" class="loading-overlay">
+  <div class="spinner"></div>
+  <div class="loading-text" id="loadingText">Scanning for duplicates…</div>
+  <div class="loading-sub" id="loadingSub">Claude AI is analyzing all job code pairs</div>
+  <div class="loading-bar-wrap"><div class="loading-bar-fill" id="loadingBar"></div></div>
+</div>
+
+<script>
+/* ══════════════════════════════════════
+   STATE
+══════════════════════════════════════ */
+let S = {
+  jobs:[], matches:[], selected:null,
+  view:'all', hospFilter:'all', search:'', sort:'code',
+  analyzed:false, expandedDups:new Set()
+};
+
+const FIELDS = [
+  {key:'stepGrade',    label:'Step & Grade Schedule', short:'Step/Grade'},
+  {key:'payGrade',     label:'Pay Grade',              short:'Pay Grade'},
+  {key:'salaryStruct', label:'Salary Structure',       short:'Sal. Struct.'},
+  {key:'salaryGrade',  label:'Salary Grade',           short:'Sal. Grade'},
+  {key:'flsaFlag',     label:'FLSA / OT Exempt Flag',  short:'FLSA Flag'},
+];
+
+/* ══════════════════════════════════════
+   SEED DATA  (jobs + positions)
+══════════════════════════════════════ */
+const SEED_JOBS = [
+  // ── Nursing ──
+  {id:'JC-1001', desc:'Registered Nurse Emergency Department',     stepGrade:'N3', payGrade:'G14', salaryStruct:'S2', salaryGrade:'14', flsaFlag:'Non-Exempt'},
+  {id:'JC-1002', desc:'RN Emergency',                              stepGrade:'N3', payGrade:'G14', salaryStruct:'S2', salaryGrade:'14', flsaFlag:'Non-Exempt'},
+  {id:'JC-1003', desc:'Emergency Room Nurse',                      stepGrade:'N3', payGrade:'G13', salaryStruct:'S2', salaryGrade:'13', flsaFlag:'Non-Exempt'},
+  {id:'JC-1004', desc:'Staff Nurse ICU',                           stepGrade:'N4', payGrade:'G16', salaryStruct:'S2', salaryGrade:'16', flsaFlag:'Non-Exempt'},
+  {id:'JC-1005', desc:'Intensive Care Unit Registered Nurse',      stepGrade:'N4', payGrade:'G16', salaryStruct:'S2', salaryGrade:'16', flsaFlag:'Non-Exempt'},
+  {id:'JC-1006', desc:'Critical Care Nurse ICU',                   stepGrade:'N4', payGrade:'G17', salaryStruct:'S2', salaryGrade:'17', flsaFlag:'Non-Exempt'},
+  {id:'JC-1007', desc:'Nurse Practitioner',                        stepGrade:'AP2',payGrade:'G22', salaryStruct:'S4', salaryGrade:'22', flsaFlag:'Exempt'},
+  {id:'JC-1008', desc:'Advanced Practice Nurse Practitioner',      stepGrade:'AP2',payGrade:'G22', salaryStruct:'S4', salaryGrade:'22', flsaFlag:'Exempt'},
+  {id:'JC-1009', desc:'Charge Nurse Medical Surgical',             stepGrade:'N4', payGrade:'G17', salaryStruct:'S2', salaryGrade:'17', flsaFlag:'Non-Exempt'},
+  {id:'JC-1010', desc:'Med Surg Charge RN',                        stepGrade:'N4', payGrade:'G17', salaryStruct:'S2', salaryGrade:'17', flsaFlag:'Non-Exempt'},
+  {id:'JC-1011', desc:'Nursing Supervisor',                        stepGrade:'M2', payGrade:'G20', salaryStruct:'S4', salaryGrade:'20', flsaFlag:'Exempt'},
+  {id:'JC-1012', desc:'Nurse Supervisor',                          stepGrade:'M2', payGrade:'G19', salaryStruct:'S4', salaryGrade:'19', flsaFlag:'Exempt'},
+  {id:'JC-1013', desc:'Director of Nursing',                       stepGrade:'M4', payGrade:'G26', salaryStruct:'S5', salaryGrade:'26', flsaFlag:'Exempt'},
+  {id:'JC-1014', desc:'Nursing Director',                          stepGrade:'M4', payGrade:'G26', salaryStruct:'S5', salaryGrade:'26', flsaFlag:'Exempt'},
+  {id:'JC-1015', desc:'RN Case Manager',                           stepGrade:'N3', payGrade:'G16', salaryStruct:'S2', salaryGrade:'16', flsaFlag:'Exempt'},
+  {id:'JC-1016', desc:'Case Manager Registered Nurse',             stepGrade:'N3', payGrade:'G16', salaryStruct:'S2', salaryGrade:'16', flsaFlag:'Exempt'},
+  {id:'JC-1017', desc:'Pediatric Nurse',                           stepGrade:'N3', payGrade:'G14', salaryStruct:'S2', salaryGrade:'14', flsaFlag:'Non-Exempt'},
+  {id:'JC-1018', desc:'OR Circulating Nurse',                      stepGrade:'N4', payGrade:'G16', salaryStruct:'S2', salaryGrade:'16', flsaFlag:'Non-Exempt'},
+  {id:'JC-1019', desc:'Operating Room RN Circulator',              stepGrade:'N4', payGrade:'G15', salaryStruct:'S2', salaryGrade:'15', flsaFlag:'Non-Exempt'},
+  {id:'JC-1020', desc:'Postpartum Nurse',                          stepGrade:'N3', payGrade:'G14', salaryStruct:'S2', salaryGrade:'14', flsaFlag:'Non-Exempt'},
+  // ── Patient Care / CNA ──
+  {id:'JC-2001', desc:'Certified Nursing Assistant',               stepGrade:'N1', payGrade:'G7',  salaryStruct:'S1', salaryGrade:'7',  flsaFlag:'Non-Exempt'},
+  {id:'JC-2002', desc:'CNA Patient Care Technician',               stepGrade:'N1', payGrade:'G7',  salaryStruct:'S1', salaryGrade:'7',  flsaFlag:'Non-Exempt'},
+  {id:'JC-2003', desc:'Patient Care Associate',                    stepGrade:'N1', payGrade:'G8',  salaryStruct:'S1', salaryGrade:'8',  flsaFlag:'Non-Exempt'},
+  {id:'JC-2004', desc:'Nursing Assistant Patient Care',            stepGrade:'N1', payGrade:'G8',  salaryStruct:'S1', salaryGrade:'8',  flsaFlag:'Non-Exempt'},
+  {id:'JC-2005', desc:'Patient Care Tech',                         stepGrade:'N1', payGrade:'G7',  salaryStruct:'S1', salaryGrade:'7',  flsaFlag:'Non-Exempt'},
+  {id:'JC-2006', desc:'Patient Sitter',                            stepGrade:'S1', payGrade:'G5',  salaryStruct:'S1', salaryGrade:'5',  flsaFlag:'Non-Exempt'},
+  {id:'JC-2007', desc:'Companion Sitter Patient Observer',         stepGrade:'S1', payGrade:'G5',  salaryStruct:'S1', salaryGrade:'5',  flsaFlag:'Non-Exempt'},
+  // ── Allied Health ──
+  {id:'JC-3001', desc:'Respiratory Therapist',                     stepGrade:'T3', payGrade:'G14', salaryStruct:'S3', salaryGrade:'14', flsaFlag:'Non-Exempt'},
+  {id:'JC-3002', desc:'Respiratory Care Practitioner',             stepGrade:'T3', payGrade:'G14', salaryStruct:'S3', salaryGrade:'14', flsaFlag:'Non-Exempt'},
+  {id:'JC-3003', desc:'Registered Respiratory Therapist',          stepGrade:'T3', payGrade:'G15', salaryStruct:'S3', salaryGrade:'15', flsaFlag:'Non-Exempt'},
+  {id:'JC-3004', desc:'Physical Therapist',                        stepGrade:'P3', payGrade:'G18', salaryStruct:'S4', salaryGrade:'18', flsaFlag:'Exempt'},
+  {id:'JC-3005', desc:'PT Physical Therapist',                     stepGrade:'P3', payGrade:'G18', salaryStruct:'S4', salaryGrade:'18', flsaFlag:'Exempt'},
+  {id:'JC-3006', desc:'Occupational Therapist',                    stepGrade:'P3', payGrade:'G18', salaryStruct:'S4', salaryGrade:'18', flsaFlag:'Exempt'},
+  {id:'JC-3007', desc:'OT Occupational Therapist',                 stepGrade:'P3', payGrade:'G17', salaryStruct:'S4', salaryGrade:'17', flsaFlag:'Exempt'},
+  {id:'JC-3008', desc:'Speech Language Pathologist',               stepGrade:'P3', payGrade:'G18', salaryStruct:'S4', salaryGrade:'18', flsaFlag:'Exempt'},
+  {id:'JC-3009', desc:'SLP Speech Therapist',                      stepGrade:'P3', payGrade:'G18', salaryStruct:'S4', salaryGrade:'18', flsaFlag:'Exempt'},
+  {id:'JC-3010', desc:'Physical Therapy Assistant',                stepGrade:'T2', payGrade:'G12', salaryStruct:'S3', salaryGrade:'12', flsaFlag:'Non-Exempt'},
+  {id:'JC-3011', desc:'PTA Physical Therapy Assistant',            stepGrade:'T2', payGrade:'G12', salaryStruct:'S3', salaryGrade:'12', flsaFlag:'Non-Exempt'},
+  {id:'JC-3012', desc:'Certified Occupational Therapy Assistant',  stepGrade:'T2', payGrade:'G11', salaryStruct:'S3', salaryGrade:'11', flsaFlag:'Non-Exempt'},
+  // ── Pharmacy ──
+  {id:'JC-4001', desc:'Clinical Pharmacist',                       stepGrade:'P4', payGrade:'G21', salaryStruct:'S4', salaryGrade:'21', flsaFlag:'Exempt'},
+  {id:'JC-4002', desc:'Staff Pharmacist',                          stepGrade:'P4', payGrade:'G21', salaryStruct:'S4', salaryGrade:'21', flsaFlag:'Exempt'},
+  {id:'JC-4003', desc:'Pharmacy Director',                         stepGrade:'M4', payGrade:'G26', salaryStruct:'S5', salaryGrade:'26', flsaFlag:'Exempt'},
+  {id:'JC-4004', desc:'Director of Pharmacy',                      stepGrade:'M4', payGrade:'G26', salaryStruct:'S5', salaryGrade:'26', flsaFlag:'Exempt'},
+  {id:'JC-4005', desc:'Pharmacy Technician',                       stepGrade:'T2', payGrade:'G10', salaryStruct:'S3', salaryGrade:'10', flsaFlag:'Non-Exempt'},
+  {id:'JC-4006', desc:'Pharmacy Tech I',                           stepGrade:'T2', payGrade:'G10', salaryStruct:'S3', salaryGrade:'10', flsaFlag:'Non-Exempt'},
+  {id:'JC-4007', desc:'Senior Pharmacy Technician',                stepGrade:'T3', payGrade:'G12', salaryStruct:'S3', salaryGrade:'12', flsaFlag:'Non-Exempt'},
+  // ── Laboratory ──
+  {id:'JC-5001', desc:'Medical Laboratory Technician',             stepGrade:'T2', payGrade:'G11', salaryStruct:'S3', salaryGrade:'11', flsaFlag:'Non-Exempt'},
+  {id:'JC-5002', desc:'Lab Tech Medical',                          stepGrade:'T2', payGrade:'G11', salaryStruct:'S3', salaryGrade:'11', flsaFlag:'Non-Exempt'},
+  {id:'JC-5003', desc:'Medical Laboratory Scientist',              stepGrade:'T3', payGrade:'G14', salaryStruct:'S3', salaryGrade:'14', flsaFlag:'Non-Exempt'},
+  {id:'JC-5004', desc:'Clinical Lab Scientist MLS',                stepGrade:'T3', payGrade:'G13', salaryStruct:'S3', salaryGrade:'13', flsaFlag:'Non-Exempt'},
+  {id:'JC-5005', desc:'Phlebotomist',                              stepGrade:'T1', payGrade:'G8',  salaryStruct:'S2', salaryGrade:'8',  flsaFlag:'Non-Exempt'},
+  {id:'JC-5006', desc:'Phlebotomy Technician',                     stepGrade:'T1', payGrade:'G8',  salaryStruct:'S2', salaryGrade:'8',  flsaFlag:'Non-Exempt'},
+  {id:'JC-5007', desc:'Laboratory Manager',                        stepGrade:'M3', payGrade:'G22', salaryStruct:'S4', salaryGrade:'22', flsaFlag:'Exempt'},
+  {id:'JC-5008', desc:'Lab Manager',                               stepGrade:'M3', payGrade:'G22', salaryStruct:'S4', salaryGrade:'22', flsaFlag:'Exempt'},
+  // ── Radiology / Imaging ──
+  {id:'JC-6001', desc:'Radiology Technologist',                    stepGrade:'T2', payGrade:'G13', salaryStruct:'S3', salaryGrade:'13', flsaFlag:'Non-Exempt'},
+  {id:'JC-6002', desc:'Diagnostic Imaging Technologist',           stepGrade:'T2', payGrade:'G12', salaryStruct:'S3', salaryGrade:'12', flsaFlag:'Non-Exempt'},
+  {id:'JC-6003', desc:'X-Ray Technician Radiology',                stepGrade:'T2', payGrade:'G13', salaryStruct:'S3', salaryGrade:'13', flsaFlag:'Non-Exempt'},
+  {id:'JC-6004', desc:'MRI Technologist',                          stepGrade:'T3', payGrade:'G15', salaryStruct:'S3', salaryGrade:'15', flsaFlag:'Non-Exempt'},
+  {id:'JC-6005', desc:'Magnetic Resonance Imaging Tech',           stepGrade:'T3', payGrade:'G15', salaryStruct:'S3', salaryGrade:'15', flsaFlag:'Non-Exempt'},
+  {id:'JC-6006', desc:'CT Technologist',                           stepGrade:'T3', payGrade:'G14', salaryStruct:'S3', salaryGrade:'14', flsaFlag:'Non-Exempt'},
+  {id:'JC-6007', desc:'Computed Tomography Technician',            stepGrade:'T3', payGrade:'G14', salaryStruct:'S3', salaryGrade:'14', flsaFlag:'Non-Exempt'},
+  {id:'JC-6008', desc:'Ultrasound Technologist',                   stepGrade:'T3', payGrade:'G15', salaryStruct:'S3', salaryGrade:'15', flsaFlag:'Non-Exempt'},
+  {id:'JC-6009', desc:'Sonographer Diagnostic Medical',            stepGrade:'T3', payGrade:'G16', salaryStruct:'S3', salaryGrade:'16', flsaFlag:'Non-Exempt'},
+  // ── Surgical / OR ──
+  {id:'JC-7001', desc:'OR Scrub Tech',                             stepGrade:'T3', payGrade:'G13', salaryStruct:'S3', salaryGrade:'13', flsaFlag:'Non-Exempt'},
+  {id:'JC-7002', desc:'Surgical Scrub Technician',                 stepGrade:'T3', payGrade:'G13', salaryStruct:'S3', salaryGrade:'13', flsaFlag:'Non-Exempt'},
+  {id:'JC-7003', desc:'Surgical Technologist',                     stepGrade:'T3', payGrade:'G13', salaryStruct:'S3', salaryGrade:'13', flsaFlag:'Non-Exempt'},
+  {id:'JC-7004', desc:'Sterile Processing Technician',             stepGrade:'T2', payGrade:'G9',  salaryStruct:'S2', salaryGrade:'9',  flsaFlag:'Non-Exempt'},
+  {id:'JC-7005', desc:'Central Sterile Tech',                      stepGrade:'T2', payGrade:'G9',  salaryStruct:'S2', salaryGrade:'9',  flsaFlag:'Non-Exempt'},
+  // ── Administrative / HIM ──
+  {id:'JC-8001', desc:'Medical Coder',                             stepGrade:'A2', payGrade:'G10', salaryStruct:'S2', salaryGrade:'10', flsaFlag:'Non-Exempt'},
+  {id:'JC-8002', desc:'Health Information Coder',                  stepGrade:'A2', payGrade:'G10', salaryStruct:'S2', salaryGrade:'10', flsaFlag:'Non-Exempt'},
+  {id:'JC-8003', desc:'ICD-10 Medical Coder',                      stepGrade:'A2', payGrade:'G11', salaryStruct:'S2', salaryGrade:'11', flsaFlag:'Non-Exempt'},
+  {id:'JC-8004', desc:'Unit Secretary',                            stepGrade:'A1', payGrade:'G7',  salaryStruct:'S1', salaryGrade:'7',  flsaFlag:'Non-Exempt'},
+  {id:'JC-8005', desc:'Ward Clerk',                                stepGrade:'A1', payGrade:'G7',  salaryStruct:'S1', salaryGrade:'7',  flsaFlag:'Non-Exempt'},
+  {id:'JC-8006', desc:'Patient Access Representative',             stepGrade:'A1', payGrade:'G8',  salaryStruct:'S1', salaryGrade:'8',  flsaFlag:'Non-Exempt'},
+  {id:'JC-8007', desc:'Admissions Coordinator',                    stepGrade:'A2', payGrade:'G9',  salaryStruct:'S1', salaryGrade:'9',  flsaFlag:'Non-Exempt'},
+  {id:'JC-8008', desc:'Patient Registration Specialist',           stepGrade:'A1', payGrade:'G8',  salaryStruct:'S1', salaryGrade:'8',  flsaFlag:'Non-Exempt'},
+  {id:'JC-8009', desc:'Medical Records Technician',                stepGrade:'A2', payGrade:'G9',  salaryStruct:'S2', salaryGrade:'9',  flsaFlag:'Non-Exempt'},
+  {id:'JC-8010', desc:'Health Information Management Tech',        stepGrade:'A2', payGrade:'G9',  salaryStruct:'S2', salaryGrade:'9',  flsaFlag:'Non-Exempt'},
+  // ── Support Services ──
+  {id:'JC-9001', desc:'Environmental Services Worker',             stepGrade:'S1', payGrade:'G5',  salaryStruct:'S1', salaryGrade:'5',  flsaFlag:'Non-Exempt'},
+  {id:'JC-9002', desc:'Housekeeping Environmental Services',       stepGrade:'S1', payGrade:'G5',  salaryStruct:'S1', salaryGrade:'5',  flsaFlag:'Non-Exempt'},
+  {id:'JC-9003', desc:'EVS Technician',                            stepGrade:'S1', payGrade:'G5',  salaryStruct:'S1', salaryGrade:'5',  flsaFlag:'Non-Exempt'},
+  {id:'JC-9004', desc:'Food Service Worker',                       stepGrade:'S1', payGrade:'G5',  salaryStruct:'S1', salaryGrade:'5',  flsaFlag:'Non-Exempt'},
+  {id:'JC-9005', desc:'Dietary Aide',                              stepGrade:'S1', payGrade:'G5',  salaryStruct:'S1', salaryGrade:'5',  flsaFlag:'Non-Exempt'},
+  {id:'JC-9006', desc:'Security Officer',                          stepGrade:'S2', payGrade:'G7',  salaryStruct:'S1', salaryGrade:'7',  flsaFlag:'Non-Exempt'},
+  {id:'JC-9007', desc:'Security Guard Hospital',                   stepGrade:'S2', payGrade:'G7',  salaryStruct:'S1', salaryGrade:'7',  flsaFlag:'Non-Exempt'},
+  {id:'JC-9008', desc:'Biomedical Equipment Technician',           stepGrade:'T3', payGrade:'G13', salaryStruct:'S3', salaryGrade:'13', flsaFlag:'Non-Exempt'},
+  {id:'JC-9009', desc:'Biomed Tech',                               stepGrade:'T3', payGrade:'G13', salaryStruct:'S3', salaryGrade:'13', flsaFlag:'Non-Exempt'},
+  // ── Nutrition / Social Services ──
+  {id:'JC-A001', desc:'Registered Dietitian',                      stepGrade:'P3', payGrade:'G16', salaryStruct:'S4', salaryGrade:'16', flsaFlag:'Exempt'},
+  {id:'JC-A002', desc:'Clinical Dietitian Registered',             stepGrade:'P3', payGrade:'G16', salaryStruct:'S4', salaryGrade:'16', flsaFlag:'Exempt'},
+  {id:'JC-A003', desc:'Social Worker',                             stepGrade:'P2', payGrade:'G14', salaryStruct:'S4', salaryGrade:'14', flsaFlag:'Exempt'},
+  {id:'JC-A004', desc:'Clinical Social Worker',                    stepGrade:'P2', payGrade:'G14', salaryStruct:'S4', salaryGrade:'14', flsaFlag:'Exempt'},
+  {id:'JC-A005', desc:'Licensed Clinical Social Worker LCSW',      stepGrade:'P3', payGrade:'G16', salaryStruct:'S4', salaryGrade:'16', flsaFlag:'Exempt'},
+  // ── Leadership / Management ──
+  {id:'JC-B001', desc:'Chief Nursing Officer',                     stepGrade:'E1', payGrade:'G32', salaryStruct:'S6', salaryGrade:'32', flsaFlag:'Exempt'},
+  {id:'JC-B002', desc:'Vice President of Nursing',                 stepGrade:'E1', payGrade:'G31', salaryStruct:'S6', salaryGrade:'31', flsaFlag:'Exempt'},
+  {id:'JC-B003', desc:'Department Manager',                        stepGrade:'M3', payGrade:'G22', salaryStruct:'S4', salaryGrade:'22', flsaFlag:'Exempt'},
+  {id:'JC-B004', desc:'Clinical Manager',                          stepGrade:'M3', payGrade:'G22', salaryStruct:'S4', salaryGrade:'22', flsaFlag:'Exempt'},
+  {id:'JC-B005', desc:'Human Resources Generalist',                stepGrade:'A3', payGrade:'G14', salaryStruct:'S3', salaryGrade:'14', flsaFlag:'Exempt'},
+  {id:'JC-B006', desc:'HR Generalist',                             stepGrade:'A3', payGrade:'G14', salaryStruct:'S3', salaryGrade:'14', flsaFlag:'Exempt'},
+  {id:'JC-B007', desc:'Payroll Specialist',                        stepGrade:'A2', payGrade:'G12', salaryStruct:'S2', salaryGrade:'12', flsaFlag:'Non-Exempt'},
+  {id:'JC-B008', desc:'Training and Education Coordinator',        stepGrade:'A3', payGrade:'G14', salaryStruct:'S3', salaryGrade:'14', flsaFlag:'Exempt'},
+  {id:'JC-B009', desc:'Staff Education Coordinator',               stepGrade:'A3', payGrade:'G14', salaryStruct:'S3', salaryGrade:'14', flsaFlag:'Exempt'},
+];
+// Positions: each tied to a job (many positions per job)
+const SEED_POSITIONS = [
+  {posId:'P-10010',jobId:'JC-1001',title:'ER RN - Day Shift',              dept:'Emergency Dept',   fte:1.0, status:'Filled'},
+  {posId:'P-10011',jobId:'JC-1001',title:'ER RN - Night Shift',            dept:'Emergency Dept',   fte:1.0, status:'Filled'},
+  {posId:'P-10012',jobId:'JC-1001',title:'ER RN - Float Pool',             dept:'Emergency Dept',   fte:0.5, status:'Vacant'},
+  {posId:'P-10020',jobId:'JC-1004',title:'ICU Staff Nurse - Days',         dept:'ICU',              fte:1.0, status:'Filled'},
+  {posId:'P-10021',jobId:'JC-1004',title:'ICU Staff Nurse - Nights',       dept:'ICU',              fte:1.0, status:'Filled'},
+  {posId:'P-10030',jobId:'JC-5001',title:'Lab Tech - Chemistry',           dept:'Laboratory',       fte:1.0, status:'Filled'},
+  {posId:'P-10031',jobId:'JC-5001',title:'Lab Tech - Hematology',          dept:'Laboratory',       fte:1.0, status:'Vacant'},
+  {posId:'P-10040',jobId:'JC-1013',title:'Director of Nursing - Main',     dept:'Administration',   fte:1.0, status:'Filled'},
+  {posId:'P-10050',jobId:'JC-3004',title:'Physical Therapist - Ortho',     dept:'Rehab',            fte:1.0, status:'Filled'},
+  {posId:'P-10051',jobId:'JC-3004',title:'Physical Therapist - Sports',    dept:'Rehab',            fte:0.5, status:'Vacant'},
+  {posId:'P-10060',jobId:'JC-1011',title:'Nursing Supervisor - A Wing',    dept:'Nursing Admin',    fte:1.0, status:'Filled'},
+  {posId:'P-10070',jobId:'JC-1015',title:'Case Manager RN - Med/Surg',     dept:'Care Mgmt',        fte:1.0, status:'Filled'},
+  {posId:'P-10080',jobId:'JC-4001',title:'Clinical Pharmacist - Oncology', dept:'Pharmacy',         fte:1.0, status:'Filled'},
+  {posId:'P-10081',jobId:'JC-4001',title:'Clinical Pharmacist - ICU',      dept:'Pharmacy',         fte:1.0, status:'Filled'},
+  {posId:'P-10090',jobId:'JC-7001',title:'OR Scrub Tech - Gen Surgery',    dept:'Surgical Suite',   fte:1.0, status:'Filled'},
+  {posId:'P-10100',jobId:'JC-6001',title:'Radiology Tech - Main',          dept:'Imaging',          fte:1.0, status:'Filled'},
+  {posId:'P-10101',jobId:'JC-6001',title:'Radiology Tech - ER Coverage',   dept:'Imaging',          fte:0.5, status:'Filled'},
+  {posId:'P-10110',jobId:'JC-2001',title:'CNA - Med/Surg Floor 3',         dept:'Medical Surgical', fte:1.0, status:'Filled'},
+  {posId:'P-10111',jobId:'JC-2001',title:'CNA - Med/Surg Float',           dept:'Medical Surgical', fte:0.5, status:'Vacant'},
+  {posId:'P-10120',jobId:'JC-3001',title:'Respiratory Therapist - ICU',    dept:'Respiratory',      fte:1.0, status:'Filled'},
+  {posId:'P-10121',jobId:'JC-3001',title:'Respiratory Therapist - ER',     dept:'Respiratory',      fte:1.0, status:'Filled'},
+  {posId:'P-10130',jobId:'JC-4005',title:'Pharmacy Tech - Inpatient',      dept:'Pharmacy',         fte:1.0, status:'Filled'},
+  {posId:'P-10140',jobId:'JC-8004',title:'Unit Secretary - ICU',           dept:'ICU',              fte:1.0, status:'Filled'},
+  {posId:'P-10141',jobId:'JC-8004',title:'Unit Secretary - ER',            dept:'Emergency Dept',   fte:1.0, status:'Vacant'},
+  {posId:'P-10150',jobId:'JC-9001',title:'EVS Worker - Day Shift',         dept:'Environmental Svc',fte:1.0, status:'Filled'},
+  {posId:'P-10151',jobId:'JC-9001',title:'EVS Worker - Night Shift',       dept:'Environmental Svc',fte:1.0, status:'Filled'},
+  {posId:'P-10160',jobId:'JC-A001',title:'Dietitian - Inpatient',          dept:'Nutrition Svcs',   fte:1.0, status:'Filled'},
+  {posId:'P-10170',jobId:'JC-A003',title:'Social Worker - Case Mgmt',      dept:'Social Services',  fte:1.0, status:'Filled'},
+  {posId:'P-10171',jobId:'JC-A003',title:'Social Worker - ED',             dept:'Social Services',  fte:0.5, status:'Vacant'},
+  {posId:'P-10180',jobId:'JC-B003',title:'Department Manager - Radiology', dept:'Administration',   fte:1.0, status:'Filled'},
+];
+
+
+/* ══════════════════════════════════════
+   INIT
+══════════════════════════════════════ */
+S.jobs = SEED_JOBS.map(j=>({...j}));
+S.positions = SEED_POSITIONS.map(p=>({...p})); // live position data
+updateCounts(); renderJobList(); renderDetail();
+
+/* ══════════════════════════════════════
+   HELPERS
+══════════════════════════════════════ */
+function jobDupStatus(id){
+  if(!S.analyzed) return 'unscanned';
+  const ms=S.matches.filter(m=>m.codeA===id||m.codeB===id);
+  if(!ms.length) return 'clean';
+  if(ms.some(m=>m.status==='merged')) return 'merged';
+  if(ms.some(m=>m.status==='approved')) return 'approved';
+  return 'flagged';
+}
+function getJobMatches(id){ return S.matches.filter(m=>m.codeA===id||m.codeB===id); }
+function getPeerJob(m, myId){ return S.jobs.find(j=>j.id===(m.codeA===myId?m.codeB:m.codeA)); }
+function getPositions(jobId){ return (S.positions||[]).filter(p=>p.jobId===jobId); }
+
+function updateCounts(){
+  const flagged  = S.jobs.filter(j=>jobDupStatus(j.id)==='flagged');
+  const approved = S.jobs.filter(j=>jobDupStatus(j.id)==='approved');
+  const clean    = S.analyzed ? S.jobs.filter(j=>jobDupStatus(j.id)==='clean') : [];
+  const affectedPos = S.matches.filter(m=>m.status==='approved'||m.status==='flagged')
+    .reduce((acc,m)=>acc+getPositions(m.codeA).length+getPositions(m.codeB).length,0);
+  function setEl(id,val){ var el=document.getElementById(id); if(el) el.textContent=val; }
+  setEl('ct-all',      S.jobs.length);
+  setEl('ct-flagged',  flagged.length);
+  setEl('ct-approved', approved.length);
+  setEl('ct-clean',    clean.length);
+  setEl('ss-total',     S.jobs.length);
+  setEl('ss-groups',    S.analyzed ? new Set(S.matches.map(m=>m.groupId||m.id)).size : '—');
+  setEl('ss-conflicts', S.analyzed ? S.matches.filter(m=>m.fieldMatch&&Object.values(m.fieldMatch).some(v=>!v)).length : '—');
+  setEl('ss-positions', S.analyzed ? affectedPos : '—');
+}
+function filteredJobs(){
+  let jobs=[...S.jobs];
+  // hospital filter removed
+  if(S.search){ const q=S.search.toLowerCase(); jobs=jobs.filter(j=>j.id.toLowerCase().includes(q)||j.desc.toLowerCase().includes(q)||j.payGrade.toLowerCase().includes(q)); }
+  if(S.view==='flagged')  jobs=jobs.filter(j=>jobDupStatus(j.id)==='flagged');
+  if(S.view==='approved') jobs=jobs.filter(j=>['approved','merged'].includes(jobDupStatus(j.id)));
+  if(S.view==='clean')    jobs=jobs.filter(j=>jobDupStatus(j.id)==='clean');
+  const sortMap={code:(a,b)=>a.id.localeCompare(b.id), desc:(a,b)=>a.desc.localeCompare(b.desc), grade:(a,b)=>a.payGrade.localeCompare(b.payGrade), dups:(a,b)=>{const da=jobDupStatus(a.id)==='flagged'?0:1,db=jobDupStatus(b.id)==='flagged'?0:1; return da-db||a.id.localeCompare(b.id);}};
+  return jobs.sort(sortMap[S.sort]||sortMap.code);
+}
+
+/* ══════════════════════════════════════
+   JOB LIST
+══════════════════════════════════════ */
+function renderJobList(){
+  const jobs=filteredJobs(), pane=document.getElementById('jobListPane');
+  if(!jobs.length){ pane.innerHTML=`<div style="padding:36px 18px;text-align:center;color:var(--muted)"><i class="ti ti-search-off" style="font-size:28px;display:block;margin-bottom:8px;color:var(--border2)"></i>No job codes found</div>`; return; }
+  pane.innerHTML=jobs.map(j=>{
+    const ds=jobDupStatus(j.id);
+    const dot=ds==='flagged'?'var(--amber)':ds==='approved'||ds==='merged'?'var(--green)':ds==='clean'?'var(--green)':'var(--border2)';
+    const dups=getJobMatches(j.id).length;
+    const posCount=getPositions(j.id).length;
+    return `<div class="job-item ${S.selected===j.id?'selected':''} ${ds==='flagged'?'flagged-dup':''} ${ds==='merged'?'merged-item':''}" onclick="selectJob('${j.id}')">
+      <div class="ji-flag" style="background:${dot}"></div>
+      <div class="ji-body">
+        <div class="ji-code">${j.id}</div>
+        <div class="ji-desc">${j.desc}</div>
+        <div class="ji-meta">${j.payGrade} · ${j.flsaFlag}${posCount?` · <strong>${posCount}</strong> position${posCount>1?'s':''}`:''}  </div>
+      </div>
+      <div class="ji-right">
+        ${dups?`<span class="badge badge-amber">${dups} dup${dups>1?'s':''}</span>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ══════════════════════════════════════
+   DETAIL PANE
+══════════════════════════════════════ */
+function selectJob(id){ S.selected=id; renderJobList(); renderDetail(); }
+
+function renderDetail(){
+  const pane=document.getElementById('detailPane');
+  if(!S.selected){ pane.innerHTML=`<div class="dp-empty"><i class="ti ti-cursor-text"></i><p>Select a job code from the list to view its details and duplicate matches.</p></div>`; return; }
+  const j=S.jobs.find(x=>x.id===S.selected); if(!j) return;
+  const ds=jobDupStatus(j.id);
+  const matches=getJobMatches(j.id);
+  const positions=getPositions(j.id);
+
+  const statusBadge = ds==='flagged'?`<span class="badge badge-amber"><i class="ti ti-flag"></i> Potential Duplicates Found</span>`
+    :ds==='approved'?`<span class="badge badge-green"><i class="ti ti-check"></i> Approved to Merge</span>`
+    :ds==='merged'?`<span class="badge badge-green"><i class="ti ti-check-circle"></i> Merged</span>`
+    :ds==='clean'?`<span class="badge badge-green"><i class="ti ti-shield-check"></i> No Duplicates</span>`
+    :`<span class="badge badge-gray">Not yet scanned</span>`;
+
+  pane.innerHTML=`
+  <!-- JOB HEADER CARD -->
+  <div class="infor-card">
+    <div class="card-header">
+      <div style="flex:1">
+        <div class="dp-job-title">${j.desc}</div>
+        <div class="dp-job-sub">
+          <span style="font-family:'Courier New',monospace;font-size:11px">${j.id}</span>
+          ${statusBadge}
+        </div>
+      </div>
+      <div class="dp-job-actions">
+        <button class="btn btn-sm btn-secondary" onclick="openEditJob('${j.id}')"><i class="ti ti-edit"></i> Edit</button>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="fields-grid">
+        <div class="field-item"><div class="field-label">Step & Grade Schedule</div><div class="field-val">${j.stepGrade||'—'}</div></div>
+        <div class="field-item"><div class="field-label">Pay Grade</div><div class="field-val">${j.payGrade||'—'}</div></div>
+        <div class="field-item"><div class="field-label">Salary Structure</div><div class="field-val">${j.salaryStruct||'—'}</div></div>
+        <div class="field-item"><div class="field-label">Salary Grade</div><div class="field-val">${j.salaryGrade||'—'}</div></div>
+        <div class="field-item"><div class="field-label">FLSA / OT Exempt Flag</div><div class="field-val ${j.flsaFlag==='Exempt'?'exempt':'nonexempt'}">${j.flsaFlag||'—'}</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- POSITIONS CARD -->
+  <div class="infor-card">
+    <div class="card-header">
+      <div class="card-title"><i class="ti ti-armchair"></i> Positions tied to this job <span style="font-size:11px;font-weight:400;color:var(--muted);margin-left:4px">(${positions.length} total)</span></div>
+    </div>
+    <div class="card-body" style="padding:0">
+      ${positions.length
+        ? `<table class="positions-table">
+            <thead><tr><th>Position ID</th><th>Position Title</th><th>Department</th><th>FTE</th><th>Status</th></tr></thead>
+            <tbody>${positions.map(p=>`<tr>
+              <td style="font-family:'Courier New',monospace;font-size:11px;color:var(--muted)">${p.posId}</td>
+              <td><div class="pos-name">${p.title}</div></td>
+              <td class="pos-meta">${p.dept}</td>
+              <td class="pos-meta">${p.fte}</td>
+              <td><span class="badge ${p.status==='Filled'?'badge-green':'badge-amber'}">${p.status}</span></td>
+            </tr>`).join('')}</tbody>
+          </table>`
+        : `<div style="padding:14px 16px;color:var(--muted);font-size:12.5px;font-style:italic">No positions are currently tied to this job code.</div>`
+      }
+    </div>
+  </div>
+
+  <!-- DUPLICATES CARD -->
+  <div class="infor-card">
+    <div class="card-header">
+      <div class="card-title"><i class="ti ti-copy"></i>
+        ${!S.analyzed ? 'Duplicate Analysis' : matches.length ? `Potential Duplicates (${matches.length})` : 'Duplicate Check — Clear'}
+      </div>
+    </div>
+    <div class="card-body">
+      ${!S.analyzed
+        ? `<div class="not-scanned-msg"><i class="ti ti-info-circle"></i><span>Run the <strong>AI Duplicate Scan</strong> from the sidebar to detect potential duplicates across all job codes.</span></div>`
+        : matches.length
+          ? matches.map(m=>renderDupCard(m,j.id)).join('')
+          : `<div class="no-dups-msg"><i class="ti ti-shield-check"></i><span>No duplicate job codes were detected for this position.</span></div>`
+      }
+    </div>
+  </div>`;
+}
+
+/* ══════════════════════════════════════
+   DUPLICATE CARD
+══════════════════════════════════════ */
+function renderDupCard(m, myId){
+  const peer=getPeerJob(m,myId); if(!peer) return '';
+  const isOpen=S.expandedDups.has(m.id);
+  const scoreColor=m.score>=85?'var(--green)':m.score>=65?'var(--amber)':'var(--infor-red)';
+  const recBadge=m.recommendation==='Merge'?'badge-green':m.recommendation==='Review'?'badge-amber':'badge-red';
+  const peerPositions=getPositions(peer.id);
+
+  const fieldRows=FIELDS.map(f=>{
+    const jA=S.jobs.find(x=>x.id===m.codeA), jB=S.jobs.find(x=>x.id===m.codeB);
+    const ok=m.fieldMatch?.[f.key];
+    return `<tr>
+      <td class="col-field">${f.label}</td>
+      <td class="${ok?'val-match':'val-diff'}">${jA?.[f.key]||'—'}</td>
+      <td class="col-match"><i class="ti ${ok?'ti-check match-icon ok':'ti-x match-icon diff'}"></i></td>
+      <td class="${ok?'val-match':'val-diff'}">${jB?.[f.key]||'—'}</td>
+    </tr>`;
+  }).join('');
+
+  const statusBadge=m.status!=='pending'?`<span class="badge ${m.status==='approved'?'badge-green':m.status==='rejected'?'badge-gray':m.status==='merged'?'badge-green':'badge-amber'}">${m.status==='merged'?'Merged':m.status}</span>`:'';
+
+  return `<div class="dup-card status-${m.status}" id="dc-${m.id}">
+    <div class="dup-header" onclick="toggleDup(${m.id})">
+      <div class="score-ring-wrap">${scoreRingSVG(m.score,scoreColor)}</div>
+      <div class="dup-match-info">
+        <div class="dup-match-title">${peer.desc}</div>
+        <div class="dup-match-sub">
+          <span style="font-family:'Courier New',monospace;font-size:10.5px">${peer.id}</span>
+          ${peerPositions.length?`<span style="color:var(--blue);font-size:11px"><i class="ti ti-armchair" style="font-size:12px"></i> ${peerPositions.length} position${peerPositions.length>1?'s':''}</span>`:''}
+        </div>
+      </div>
+      <div class="dup-header-right">
+        <span class="badge ${recBadge}">${m.recommendation}</span>
+        ${statusBadge}
+        ${m.status==='pending'||m.status==='maybe'?`
+          <button class="btn btn-xs" style="border-color:var(--green);color:var(--green)" onclick="setDupStatus(event,${m.id},'approved')"><i class="ti ti-check"></i> Approve</button>
+          <button class="btn btn-xs" style="border-color:var(--amber);color:var(--amber)" onclick="setDupStatus(event,${m.id},'maybe')"><i class="ti ti-flag"></i></button>
+          <button class="btn btn-xs" style="border-color:var(--border2);color:var(--muted)" onclick="setDupStatus(event,${m.id},'rejected')"><i class="ti ti-x"></i></button>
+        `:''}
+        ${m.status==='approved'?`<button class="btn btn-xs btn-primary" onclick="openMergeFlow(event,${m.id})"><i class="ti ti-arrows-join-2"></i> Merge Jobs</button>`:''}
+      </div>
+      <i class="ti ti-chevron-down dup-expand ${isOpen?'open':''}"></i>
+    </div>
+    <div class="dup-detail ${isOpen?'open':''}">
+      <div class="ai-box"><div class="ai-box-label"><i class="ti ti-sparkles"></i> AI Analysis</div>${m.aiSummary}${m.aiReasoning?' — '+m.aiReasoning:''}</div>
+      <table class="compare-table">
+        <thead><tr><th>Field</th><th>${m.codeA}</th><th></th><th>${m.codeB}</th></tr></thead>
+        <tbody>${fieldRows}</tbody>
+      </table>
+      ${peerPositions.length?`
+        <div class="section-label" style="margin-bottom:8px"><i class="ti ti-armchair" style="margin-right:4px;color:var(--blue)"></i>Positions on ${peer.id} that would move</div>
+        <div class="pos-mini-list">${peerPositions.map(p=>`<div class="pos-mini">
+          <span class="pos-mini-code">${p.posId}</span>
+          <span class="pos-mini-name">${p.title}</span>
+          <span class="pos-mini-dept">${p.dept}</span>
+          <span class="badge ${p.status==='Filled'?'badge-green':'badge-amber'}" style="margin-left:auto">${p.status}</span>
+        </div>`).join('')}</div>`:''}
+      <div class="action-row">
+        <input class="notes-input" placeholder="Analyst notes…" value="${m.notes||''}" oninput="S.matches.find(x=>x.id===${m.id}).notes=this.value">
+        ${m.status==='approved'
+          ? `<button class="btn btn-sm btn-primary" onclick="openMergeFlow(event,${m.id})"><i class="ti ti-arrows-join-2"></i> Merge Jobs</button>`
+          : `<button class="btn btn-sm" style="border-color:var(--green);color:var(--green)" onclick="setDupStatus(event,${m.id},'approved')"><i class="ti ti-check"></i> Approve</button>`}
+      </div>
+    </div>
+  </div>`;
+}
+
+function scoreRingSVG(score,color){
+  const r=17,cx=20,cy=20,c=2*Math.PI*r,d=(score/100)*c;
+  return `<svg width="40" height="40" viewBox="0 0 40 40">
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#E0E0E0" stroke-width="3.5"/>
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${color}" stroke-width="3.5"
+      stroke-dasharray="${d} ${c}" stroke-dashoffset="${c/4}" stroke-linecap="round" transform="rotate(-90 ${cx} ${cy})"/>
+    <text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="central" font-size="9" font-weight="700" fill="${color}">${score}%</text>
+  </svg>`;
+}
+
+function toggleDup(id){
+  S.expandedDups.has(id)?S.expandedDups.delete(id):S.expandedDups.add(id);
+  renderDetail();
+}
+
+function setDupStatus(e,id,status){
+  e.stopPropagation();
+  const m=S.matches.find(x=>x.id===id); if(m) m.status=status;
+  updateCounts(); renderJobList(); renderDetail();
+  toast(status==='approved'?'Approved for consolidation':status==='rejected'?'Rejected':'Flagged for HR review');
+}
+
+/* ══════════════════════════════════════
+   MERGE FLOW  (two-step modal)
+══════════════════════════════════════ */
+function openMergeFlow(e,matchId){
+  e.stopPropagation();
+  const m=S.matches.find(x=>x.id===matchId);
+  const jA=S.jobs.find(j=>j.id===m.codeA);
+  const jB=S.jobs.find(j=>j.id===m.codeB);
+  const posA=getPositions(jA.id);
+  const posB=getPositions(jB.id);
+  const hasBPositions=posB.length>0;
+
+  // STEP 1 — Move Positions
+  openModal(`<div class="modal modal-lg">
+    <div class="modal-header">
+      <span class="modal-title"><i class="ti ti-arrows-move title-red"></i> Step 1 of 2 — Move Positions</span>
+      <button class="modal-close" onclick="closeModal()"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="modal-body">
+      <!-- stepper -->
+      <div>
+        <div class="step-indicator">
+          <div class="step-dot active">1</div>
+          <div class="step-line"></div>
+          <div class="step-dot todo">2</div>
+        </div>
+        <div class="step-labels"><span style="color:var(--infor-red);font-weight:600">Move Positions</span><span>Merge Jobs</span></div>
+      </div>
+
+      <div class="modal-info-banner"><i class="ti ti-info-circle"></i>
+        <div>Before merging the two job codes, all positions tied to <strong>${jB.id}</strong> must be re-pointed to the surviving job <strong>${jA.id} — ${jA.desc}</strong>. This ensures no positions are orphaned.</div>
+      </div>
+
+      <div>
+        <div class="section-label">Surviving Job (target)</div>
+        <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--green-dim);border:1px solid rgba(45,164,78,.25);border-radius:var(--r-md)">
+          <span style="font-family:'Courier New',monospace;font-size:11px;color:var(--muted)">${jA.id}</span>
+          <strong>${jA.desc}</strong>
+          ${posA.length?`<span class="badge badge-blue" style="margin-left:auto">${posA.length} existing position${posA.length>1?'s':''}</span>`:''}
+        </div>
+      </div>
+
+      <div>
+        <div class="section-label">Positions to move (from ${jB.id})</div>
+        ${hasBPositions
+          ? `<div class="pos-move-list">${posB.map(p=>`
+              <div class="pos-move-item">
+                <div class="from-to">
+                  <span class="from-lbl">Moving from</span>
+                  <span class="from-code">${p.posId} — ${p.title}</span>
+                </div>
+                <span class="arrow-col"><i class="ti ti-arrow-right"></i></span>
+                <div class="from-to">
+                  <span class="from-lbl">New job code</span>
+                  <span class="from-code" style="color:var(--green-dark)">${jA.id} — ${jA.desc}</span>
+                </div>
+                <span class="badge ${p.status==='Filled'?'badge-green':'badge-amber'}">${p.status}</span>
+              </div>`).join('')}</div>`
+          : `<div class="no-dups-msg"><i class="ti ti-circle-check"></i><span>No positions are tied to <strong>${jB.id}</strong>. You can proceed directly to merging the jobs.</span></div>`
+        }
+      </div>
+
+      ${hasBPositions?`<div class="modal-warn-banner"><i class="ti ti-alert-triangle"></i>
+        <div>Moving <strong>${posB.length} position${posB.length>1?'s':''}</strong> from <strong>${jB.id}</strong> to <strong>${jA.id}</strong>. This action will update the Job Code field on each position record. Employees in filled positions will not be affected.</div>
+      </div>`:''}
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+      ${hasBPositions
+        ? `<button class="btn btn-primary" onclick="executeMovePositions(${matchId})"><i class="ti ti-arrows-move"></i> Move ${posB.length} Position${posB.length>1?'s':''} to ${jA.id}</button>`
+        : `<button class="btn btn-primary" onclick="openMergeStep2(${matchId})"><i class="ti ti-arrow-right"></i> Skip to Merge Jobs</button>`}
+    </div>
+  </div>`);
+}
+
+function executeMovePositions(matchId){
+  const m=S.matches.find(x=>x.id===matchId);
+  const jA=S.jobs.find(j=>j.id===m.codeA);
+  const jB=S.jobs.find(j=>j.id===m.codeB);
+  const moved=S.positions.filter(p=>p.jobId===jB.id).length;
+  // Move all positions from jB → jA
+  S.positions.forEach(p=>{ if(p.jobId===jB.id) p.jobId=jA.id; });
+  toast(`Moved ${moved} position${moved>1?'s':''} to ${jA.id}`);
+  closeModal();
+  setTimeout(()=>openMergeStep2(matchId), 300);
+}
+
+function openMergeStep2(matchId){
+  const m=S.matches.find(x=>x.id===matchId);
+  const jA=S.jobs.find(j=>j.id===m.codeA);
+  const jB=S.jobs.find(j=>j.id===m.codeB);
+  const fieldConflicts=FIELDS.filter(f=>!m.fieldMatch?.[f.key]);
+
+  openModal(`<div class="modal modal-lg">
+    <div class="modal-header">
+      <span class="modal-title"><i class="ti ti-arrows-join-2 title-red"></i> Step 2 of 2 — Merge Job Codes</span>
+      <button class="modal-close" onclick="closeModal()"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="modal-body">
+      <!-- stepper -->
+      <div>
+        <div class="step-indicator">
+          <div class="step-dot done"><i class="ti ti-check" style="font-size:12px"></i></div>
+          <div class="step-line done"></div>
+          <div class="step-dot active">2</div>
+        </div>
+        <div class="step-labels"><span style="color:var(--green);font-weight:600">Positions Moved ✓</span><span style="color:var(--infor-red);font-weight:600">Merge Jobs</span></div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:start">
+        <div style="border:1px solid var(--border);border-radius:var(--r-md);padding:11px 13px;background:#FAFAFA">
+          <div style="font-size:10px;font-weight:700;text-transform:uppercase;color:var(--muted);margin-bottom:6px">Surviving Job</div>
+          <div style="font-weight:700;font-size:13px">${jA.desc}</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:3px;font-family:'Courier New',monospace">${jA.id}</div>
+        </div>
+        <div style="display:flex;align-items:center;padding-top:28px;color:var(--infor-red);font-size:22px"><i class="ti ti-arrows-join-2"></i></div>
+        <div style="border:1px solid var(--border2);border-radius:var(--r-md);padding:11px 13px;background:#FFF5F5;position:relative">
+          <div style="font-size:10px;font-weight:700;text-transform:uppercase;color:var(--muted);margin-bottom:6px">Retiring Job</div>
+          <div style="font-weight:700;font-size:13px;color:var(--text2)">${jB.desc}</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:3px;font-family:'Courier New',monospace">${jB.id}</div>
+          <div style="position:absolute;top:8px;right:8px"><span class="badge badge-red">Will retire</span></div>
+        </div>
+      </div>
+
+      ${fieldConflicts.length?`
+        <div class="modal-warn-banner"><i class="ti ti-alert-triangle"></i>
+          <div><strong>${fieldConflicts.length} field conflict${fieldConflicts.length>1?'s':''} detected.</strong> Review and choose the correct value for the surviving job before merging.
+          ${fieldConflicts.map(f=>`<div style="margin-top:6px;font-size:11.5px"><strong>${f.label}:</strong> ${jA[f.key]||'—'} vs ${jB[f.key]||'—'}</div>`).join('')}</div>
+        </div>
+        <div class="section-label">Resolve field conflicts</div>
+        ${fieldConflicts.map(f=>`<div class="form-group">
+          <label class="form-label">${f.label}</label>
+          <select class="form-input" id="fc-${f.key}">
+            <option value="${jA[f.key]}">${jA[f.key]||'—'} (${jA.id})</option>
+            <option value="${jB[f.key]}">${jB[f.key]||'—'} (${jB.id})</option>
+          </select>
+        </div>`).join('')}`:''}
+
+      <div class="form-group">
+        <label class="form-label">Surviving Job Code (read-only)</label>
+        <input class="form-input" readonly value="${jA.id} — ${jA.desc}">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Merge reason / notes</label>
+        <input class="form-input" id="merge-notes" placeholder="e.g. Identical roles from merger — consolidating under Riverside coding standard">
+      </div>
+
+      <div class="modal-warn-banner"><i class="ti ti-alert-triangle"></i>
+        <div><strong>This action cannot be undone.</strong> Job code <strong>${jB.id}</strong> will be retired and removed from active use. All positions have already been moved to <strong>${jA.id}</strong>.</div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="executeMerge(${matchId})"><i class="ti ti-arrows-join-2"></i> Confirm Merge — Retire ${jB.id}</button>
+    </div>
+  </div>`);
+}
+
+function executeMerge(matchId){
+  const m=S.matches.find(x=>x.id===matchId);
+  const jA=S.jobs.find(j=>j.id===m.codeA);
+  const jB=S.jobs.find(j=>j.id===m.codeB);
+
+  // Apply field conflict resolutions
+  FIELDS.forEach(f=>{
+    const el=document.getElementById('fc-'+f.key);
+    if(el) jA[f.key]=el.value;
+  });
+
+  // Retire jB
+  jB._retired=true;
+  S.jobs=S.jobs.filter(j=>j.id!==jB.id);
+  m.status='merged';
+
+  closeModal();
+  S.selected=jA.id;
+  updateCounts(); renderJobList(); renderDetail();
+  toast(`✓ ${jB.id} retired — merged into ${jA.id}`);
+}
+
+/* ══════════════════════════════════════
+   AI ANALYSIS
+══════════════════════════════════════ */
+function runAnalysis(){
+  smartScan();
+}
+
+function openApiKeyModal(){
+  openModal('<div class="modal">' +
+    '<div class="modal-header">' +
+      '<span class="modal-title"><i class="ti ti-brain"></i> AI Duplicate Scan</span>' +
+      '<button class="modal-close" onclick="closeModal()"><i class="ti ti-x"></i></button>' +
+    '</div>' +
+    '<div class="modal-body">' +
+      '<div class="modal-info-banner"><i class="ti ti-info-circle"></i>' +
+        '<div>The AI scan uses Claude to semantically match job titles. Paste your Anthropic API key below, or run the built-in <strong>Smart Keyword Scan</strong> instead (no key needed).</div>' +
+      '</div>' +
+      '<div class="form-group">' +
+        '<label class="form-label">Anthropic API Key (optional)</label>' +
+        '<input class="form-input" id="apiKeyInput" type="password" placeholder="sk-ant-...">' +
+      '</div>' +
+    '</div>' +
+    '<div class="modal-footer">' +
+      '<button class="btn btn-secondary" onclick="closeModal();smartScan();"><i class="ti ti-search"></i> Run Smart Keyword Scan</button>' +
+      '<button class="btn btn-primary" onclick="runWithKey()"><i class="ti ti-brain"></i> Run AI Scan</button>' +
+    '</div>' +
+  '</div>');
+}
+
+function runWithKey(){
+  const key = document.getElementById('apiKeyInput').value.trim();
+  closeModal();
+  if(key) { runAIScan(key); } else { smartScan(); }
+}
+
+async function runAIScan(apiKey){
+  showLoading('Running AI duplicate scan…','Claude is comparing all job code pairs');
+  animateProgress();
+  const jobList = S.jobs.map(j=>({id:j.id,desc:j.desc,stepGrade:j.stepGrade,payGrade:j.payGrade,salaryStruct:j.salaryStruct,salaryGrade:j.salaryGrade,flsaFlag:j.flsaFlag}));
+  const prompt = [
+    'You are an expert HR compensation analyst helping consolidate job codes after a hospital merger.',
+    'Analyze this list of job codes and find ALL pairs that are likely the same role with different naming conventions.',
+    'Examples: "RN Emergency" = "Registered Nurse Emergency Dept"; "OR Scrub Tech" = "Surgical Scrub Technician"; "Staff Pharmacist" = "Clinical Pharmacist".',
+    'JOB CODES: ' + JSON.stringify(jobList),
+    'Return ONLY a raw JSON array. Include pairs with score >= 55. Do NOT pair a job with itself.',
+    'Format: [{"id":0,"codeA":"JC-1001","codeB":"JC-1002","score":95,"recommendation":"Merge","aiSummary":"Both describe an ER nurse role.","aiReasoning":"All five compensation fields match exactly.","fieldMatch":{"stepGrade":true,"payGrade":true,"salaryStruct":true,"salaryGrade":true,"flsaFlag":true}}]',
+    'Scoring: 85-100=Merge, 65-84=Review, 55-64=Separate. Return only the JSON array, nothing else.'
+  ].join(' ');
+  try{
+    const r = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json', 'x-api-key': apiKey, 'anthropic-version':'2023-06-01', 'anthropic-dangerous-direct-browser-access':'true'},
+      body: JSON.stringify({model:'claude-sonnet-4-6', max_tokens:8000, messages:[{role:'user', content:prompt}]})
+    });
+    const data = await r.json();
+    if(data.error){ throw new Error(data.error.message); }
+    let raw = data.content.map(b=>b.text||'').join('').replace(/```json|```/g,'').trim();
+    S.matches = JSON.parse(raw).map((m,i)=>({...m, id:i, status:'pending', notes:''}));
+    S.analyzed = true;
+    hideLoading(); updateCounts(); renderJobList(); renderDetail();
+    toast('AI scan complete — found ' + S.matches.length + ' potential duplicate pairs');
+  } catch(err){
+    console.error('AI scan error:', err);
+    hideLoading();
+    toast('AI scan failed: ' + err.message + ' — falling back to keyword scan', 'warn');
+    smartScan();
+  }
+}
+
+function smartScan(){
+  var btn = document.getElementById('runBtn');
+  if(btn){ btn.disabled=true; btn.innerHTML='<i class="ti ti-loader"></i> Scanning...'; }
+  try{
+    fallbackAnalysis();
+  } catch(e){
+    console.error(e);
+    alert('Scan error: ' + e.message);
+  }
+  if(btn){ btn.disabled=false; btn.innerHTML='<i class="ti ti-search"></i> Run Duplicate Scan'; }
+}
+
+function fallbackAnalysis(){
+  // Medical abbreviation expansion map
+  const expand = {
+    'rn':'registered nurse','lpn':'licensed practical nurse','cna':'certified nursing assistant',
+    'icu':'intensive care unit','er':'emergency room','ed':'emergency department',
+    'or':'operating room','pt':'physical therapist','ot':'occupational therapist',
+    'slp':'speech language pathologist','cpa':'certified public accountant',
+    'mri':'magnetic resonance imaging','ct':'computed tomography',
+    'evs':'environmental services','him':'health information management',
+    'mls':'medical laboratory scientist','pct':'patient care technician',
+    'pta':'physical therapy assistant','cota':'certified occupational therapy assistant',
+    'prn':'as needed','lcsw':'licensed clinical social worker',
+    'np':'nurse practitioner','pa':'physician assistant','md':'physician',
+    'rad':'radiology','resp':'respiratory','pharm':'pharmacy','tech':'technician',
+    'mgr':'manager','dir':'director','coord':'coordinator','spec':'specialist',
+    'dept':'department','svc':'services','svcs':'services','hosp':'hospital',
+    'asst':'assistant','assoc':'associate','sr':'senior','jr':'junior'
+  };
+
+  function normalize(desc){
+    let s = desc.toLowerCase()
+      .replace(/[^a-z0-9 ]/g,' ')
+      .replace(/\s+/g,' ').trim();
+    // expand abbreviations
+    s = s.split(' ').map(w => expand[w] || w).join(' ');
+    return s;
+  }
+
+  function getTokens(desc){
+    const norm = normalize(desc);
+    // expand again after first pass (in case expansion created new abbrevs)
+    const tokens = norm.split(' ').filter(w=>w.length>1);
+    return [...new Set(tokens)];
+  }
+
+  // Compute IDF-style weights — tokens appearing in many jobs are less informative
+  const docFreq = {};
+  S.jobs.forEach(j=>{
+    getTokens(j.desc).forEach(t=>{ docFreq[t]=(docFreq[t]||0)+1; });
+  });
+  const N = S.jobs.length;
+  function idf(t){ return Math.log((N+1)/((docFreq[t]||0)+1))+1; }
+
+  // Role-category hints — boost score if jobs share a clinical domain
+  const categories = [
+    {name:'nursing',     words:['nurse','rn','nursing','registered','lpn','staff','charge','supervisor']},
+    {name:'cna',         words:['nursing assistant','cna','patient care technician','patient care associate','patient care tech','sitter','companion','observer']},
+    {name:'pharmacy',    words:['pharmacist','pharmacy','pharm','drug']},
+    {name:'lab',         words:['laboratory','lab','technician','scientist','phlebotomist','phlebotomy','blood']},
+    {name:'radiology',   words:['radiology','radiologist','imaging','xray','x-ray','mri','magnetic','ct','computed','tomography','ultrasound','sonographer']},
+    {name:'respiratory', words:['respiratory','therapist','breathing','pulmonary','practitioner']},
+    {name:'phystherapy', words:['physical therapy','physical therapist','pt ','pta ','rehabilitation','rehab']},
+    {name:'occtherapy',  words:['occupational therapy','occupational therapist','ot ','cota']},
+    {name:'surgery',     words:['scrub','surgical','surgery','sterile','or ','operating','central sterile']},
+    {name:'social',      words:['social worker','social work','case manager','case management']},
+    {name:'coding',      words:['coder','coding','medical records','health information','him ','icd']},
+    {name:'evs',         words:['environmental services','housekeeping','evs','housekeeper','custodian']},
+    {name:'dietary',     words:['dietary','dietitian','food service','nutrition','nutritionist']},
+    {name:'admin',       words:['secretary','clerk','ward clerk','unit secretary','registration','admissions','access']},
+    {name:'management',  words:['director','manager','supervisor','chief','vice president','administrator','coordinator']},
+  ];
+
+  function getCategory(desc){
+    const d = normalize(desc);
+    for(const c of categories){
+      if(c.words.some(w=>d.includes(w))) return c.name;
+    }
+    return null;
+  }
+
+  function similarity(a, b){
+    const tokA = getTokens(a.desc), tokB = getTokens(b.desc);
+    const catA = getCategory(a.desc), catB = getCategory(b.desc);
+
+    // If different clinical category — cap at 40 (very unlikely duplicate)
+    if(catA && catB && catA !== catB) return 0;
+
+    // Weighted token overlap
+    const setA = new Set(tokA), setB = new Set(tokB);
+    const shared = tokA.filter(t=>setB.has(t));
+    const weightedShared = shared.reduce((s,t)=>s+idf(t),0);
+    const weightedAll = [...new Set([...tokA,...tokB])].reduce((s,t)=>s+idf(t),0);
+    const jaccard = weightedAll > 0 ? weightedShared/weightedAll : 0;
+
+    // Boost for same pay grade (strong signal)
+    const sameGrade = a.payGrade === b.payGrade ? 0.12 : 0;
+    // Boost for same FLSA (moderate signal)
+    const sameFlsa = a.flsaFlag === b.flsaFlag ? 0.05 : 0;
+    // Boost for same category
+    const sameCat = (catA && catA === catB) ? 0.08 : 0;
+
+    const raw = Math.min(jaccard + sameGrade + sameFlsa + sameCat, 1.0);
+    return Math.round(raw * 100);
+  }
+
+  const matches=[];
+  S.jobs.forEach((a,ai)=>{
+    S.jobs.forEach((b,bi)=>{
+      if(ai>=bi) return;
+      const score = similarity(a, b);
+      if(score >= 52){
+        const fm={}; FIELDS.forEach(f=>{fm[f.key]=a[f.key]===b[f.key];});
+        const allMatch = Object.values(fm).every(v=>v);
+        const fieldDiffs = FIELDS.filter(f=>!fm[f.key]).map(f=>f.short);
+        matches.push({
+          id: matches.length,
+          codeA: a.id, codeB: b.id, score,
+          recommendation: score>=85?'Merge':score>=65?'Review':'Separate',
+          aiSummary: '"' + a.desc + '" and "' + b.desc + '" appear to describe the same role.',
+          aiReasoning: allMatch
+            ? 'All five compensation fields match exactly — safe to consolidate.'
+            : 'Field differences on: ' + fieldDiffs.join(', ') + '. Review before merging.',
+          fieldMatch: fm, status:'pending', notes:''
+        });
+      }
+    });
+  });
+
+  S.matches = matches.sort((a,b)=>b.score-a.score);
+  S.analyzed = true;
+  updateCounts(); renderJobList(); renderDetail();
+  toast('Smart scan complete — found ' + S.matches.length + ' potential duplicate pairs');
+}
+
+let pTimer;
+function animateProgress(){let v=0;clearInterval(pTimer);pTimer=setInterval(()=>{v=Math.min(v+Math.random()*9,92);document.getElementById('loadingBar').style.width=v+'%';},400);}
+
+/* NAV / FILTER / SORT */
+function setView(v){
+  S.view=v;S.selected=null;
+  document.querySelectorAll('.sb-item').forEach(el=>el.classList.remove('active'));
+  document.getElementById('nav-'+v).classList.add('active');
+  const t={all:'All Job Codes',flagged:'Flagged Duplicates',approved:'Approved to Merge',clean:'No Duplicates Found'};
+  var _sb=document.getElementById('subbarTitle'); if(_sb) _sb.textContent=t[v];
+  renderJobList();renderDetail();
+}
+function setHospFilter(h){ /* removed */ }
+function setSearch(v){S.search=v;renderJobList();}
+function setSort(v){S.sort=v;renderJobList();}
+
+/* MODAL / LOADING / TOAST */
+function openModal(html){let ov=document.getElementById('modalContainer');ov.innerHTML=`<div class="modal-overlay" onclick="if(event.target===this)closeModal()">${html}</div>`;}
+function closeModal(){document.getElementById('modalContainer').innerHTML='';}
+function showLoading(t,s){
+  var ov=document.getElementById('loadingOverlay');
+  var lt=document.getElementById('loadingText');
+  var ls=document.getElementById('loadingSub');
+  var lb=document.getElementById('loadingBar');
+  if(lt) lt.textContent=t||'Working...';
+  if(ls) ls.textContent=s||'';
+  if(lb) lb.style.width='0%';
+  if(ov) ov.style.display='flex';
+}
+function hideLoading(){
+  try{ if(typeof pTimer!=='undefined') clearInterval(pTimer); }catch(e){}
+  var ov=document.getElementById('loadingOverlay');
+  if(ov) ov.style.display='none';
+}
+let tT;
+function toast(msg,type){
+  var _tm=document.getElementById('toastMsg'); if(_tm) _tm.textContent=msg;
+  var _ti=document.getElementById('toastIcon'); if(_ti) _ti.className=type==='err'?'ti ti-alert-circle':'ti ti-check';
+  const el=document.getElementById('toast');
+  el.className=type==='err'?'show err':'show';
+  clearTimeout(tT);tT=setTimeout(()=>el.classList.remove('show','err'),2800);
+}
+</script>
+</body>
+</html>
